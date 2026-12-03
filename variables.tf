@@ -80,6 +80,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.shared_images : (
+        (can(regex("^[A-Za-z0-9._-]+$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 80)
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops, dashes and underscores; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        (can(regex("^[A-Za-z0-9._]+$", v.gallery_name))) && (length(v.gallery_name) >= 1 && length(v.gallery_name) <= 80)
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops and underscores; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -100,6 +116,70 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        v.architecture == null || (contains(["Arm64", "x64"], v.architecture))
+      )
+    ])
+    error_message = "must be one of: Arm64, x64"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        contains(["Linux", "Windows"], v.os_type)
+      )
+    ])
+    error_message = "must be one of: Linux, Windows"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        v.disk_types_not_allowed == null || (alltrue([for x in v.disk_types_not_allowed : contains(["Standard_LRS", "Premium_LRS"], x)]))
+      )
+    ])
+    error_message = "must be one of: Standard_LRS, Premium_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        v.hyper_v_generation == null || (contains(["V1", "V2"], v.hyper_v_generation))
+      )
+    ])
+    error_message = "must be one of: V1, V2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        (can(regex("^[A-Za-z0-9._-]+$", v.identifier.publisher))) && (!can(regex("\\.$", v.identifier.publisher)))
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops, dashes and underscores; cannot end with a full stop (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        (can(regex("^[A-Za-z0-9._-]+$", v.identifier.offer))) && (!can(regex("\\.$", v.identifier.offer)))
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops, dashes and underscores; cannot end with a full stop (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        (can(regex("^[A-Za-z0-9._-]+$", v.identifier.sku))) && (!can(regex("\\.$", v.identifier.sku)))
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops, dashes and underscores; cannot end with a full stop (1 further check(s) enforced by the provider, not mirrored here)"
   }
   validation {
     condition = alltrue([
@@ -165,6 +245,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
