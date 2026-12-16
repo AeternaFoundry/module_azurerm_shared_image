@@ -50,26 +50,26 @@ EOT
     name                                = string
     os_type                             = string
     resource_group_name                 = string
-    tags                                = optional(map(string))
-    specialized                         = optional(bool)
-    release_note_uri                    = optional(string)
-    privacy_statement_uri               = optional(string)
-    min_recommended_vcpu_count          = optional(number)
-    min_recommended_memory_in_gb        = optional(number)
-    max_recommended_vcpu_count          = optional(number)
-    max_recommended_memory_in_gb        = optional(number)
-    hyper_v_generation                  = optional(string)
+    accelerated_network_support_enabled = optional(bool)
+    architecture                        = optional(string)
+    confidential_vm_enabled             = optional(bool)
+    confidential_vm_supported           = optional(bool)
+    description                         = optional(string)
+    disk_controller_type_nvme_enabled   = optional(bool)
+    disk_types_not_allowed              = optional(set(string))
     end_of_life_date                    = optional(string)
     eula                                = optional(string)
-    trusted_launch_enabled              = optional(bool)
-    disk_types_not_allowed              = optional(set(string))
-    disk_controller_type_nvme_enabled   = optional(bool)
-    description                         = optional(string)
-    confidential_vm_supported           = optional(bool)
-    confidential_vm_enabled             = optional(bool)
-    architecture                        = optional(string)
-    accelerated_network_support_enabled = optional(bool)
     hibernation_enabled                 = optional(bool)
+    hyper_v_generation                  = optional(string)
+    max_recommended_memory_in_gb        = optional(number)
+    max_recommended_vcpu_count          = optional(number)
+    min_recommended_memory_in_gb        = optional(number)
+    min_recommended_vcpu_count          = optional(number)
+    privacy_statement_uri               = optional(string)
+    release_note_uri                    = optional(string)
+    specialized                         = optional(bool)
+    tags                                = optional(map(string))
+    trusted_launch_enabled              = optional(bool)
     trusted_launch_supported            = optional(bool)
     identifier = object({
       offer     = string
@@ -103,6 +103,14 @@ EOT
       )
     ])
     error_message = "all of: can only contain alphanumeric, full stops and underscores; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_images : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -142,7 +150,7 @@ EOT
         v.architecture == null || (contains(["Arm64", "x64"], v.architecture))
       )
     ])
-    error_message = "must be one of: Arm64, x64"
+    error_message = "must be one of: \"Arm64\", \"x64\""
   }
   validation {
     condition = alltrue([
@@ -150,7 +158,7 @@ EOT
         contains(["Linux", "Windows"], v.os_type)
       )
     ])
-    error_message = "must be one of: Linux, Windows"
+    error_message = "must be one of: \"Linux\", \"Windows\""
   }
   validation {
     condition = alltrue([
@@ -158,7 +166,7 @@ EOT
         v.disk_types_not_allowed == null || (alltrue([for x in v.disk_types_not_allowed : contains(["Standard_LRS", "Premium_LRS"], x)]))
       )
     ])
-    error_message = "must be one of: Standard_LRS, Premium_LRS"
+    error_message = "must be one of: \"Standard_LRS\", \"Premium_LRS\""
   }
   validation {
     condition = alltrue([
@@ -166,7 +174,7 @@ EOT
         v.hyper_v_generation == null || (contains(["V1", "V2"], v.hyper_v_generation))
       )
     ])
-    error_message = "must be one of: V1, V2"
+    error_message = "must be one of: \"V1\", \"V2\""
   }
   validation {
     condition = alltrue([
@@ -256,6 +264,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
